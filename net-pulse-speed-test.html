@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NET//PULSE - Internet Speed Test</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#050706;--panel:#0c110e;--green:#39ff78;--red:#ff334f;--white:#f0fff4;--muted:#82938a;--line:#1d3025}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:30px 18px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#12351e55,transparent 55%),radial-gradient(circle at 90% 90%,#30101533,transparent 35%),var(--bg);color:var(--white);font-family:Inter,sans-serif}
+main{width:100%;max-width:850px;background:rgba(9,15,11,.96);border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:0 0 60px #39ff7810;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;background:#39ff7815;border:1px solid #39ff7855;color:var(--green);font-size:23px}
+h1{margin:0;font:800 19px Orbitron,sans-serif;letter-spacing:1px}.subtitle{margin:5px 0 0;font-size:11px;color:var(--muted);letter-spacing:1px}
+.status{display:flex;align-items:center;gap:8px;color:var(--green);font-size:11px;letter-spacing:1px;border:1px solid #39ff7833;background:#39ff780d;padding:9px 13px;border-radius:30px}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+.gauge-section{text-align:center;padding:5px 0 20px}.gauge{position:relative;width:100%;max-width:430px;margin:auto}.gauge svg{width:100%;display:block;overflow:visible}
+#arc{transition:stroke-dasharray .25s ease,stroke .3s ease;filter:drop-shadow(0 0 8px currentColor)}
+.reading{position:absolute;left:0;right:0;bottom:12%;text-align:center}.reading b{display:block;font:700 clamp(42px,8vw,65px) Orbitron,sans-serif;color:var(--green);text-shadow:0 0 22px #39ff7844;font-variant-numeric:tabular-nums}.reading span{color:var(--muted);font-size:12px;letter-spacing:4px}
+.gauge-labels{display:flex;justify-content:space-between;padding:0 7%;color:var(--muted);font-size:11px}
+#phase{color:var(--muted);font-size:12px;letter-spacing:1.5px;margin:12px 0 20px;min-height:20px}
+.go{display:block;margin:0 auto 32px;min-width:210px;padding:15px 30px;color:#031008;background:var(--green);border:0;border-radius:9px;font:800 13px Orbitron,sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 0 22px #39ff7833;transition:.25s}
+.go:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 0 35px #39ff7866}.go:disabled{opacity:.6;cursor:progress}
+#err{color:var(--red);font-size:12px;text-align:center;margin-bottom:15px}
+.section-title{font:600 12px Orbitron,sans-serif;letter-spacing:2px;color:var(--muted);margin:25px 0 13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{padding:17px;min-height:105px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(145deg,#111b14,#090e0b);transition:.25s}
+.metric:hover{border-color:#39ff7866;transform:translateY(-2px)}.metric small{color:var(--muted);font-size:11px;display:block;margin-bottom:13px;letter-spacing:.7px}
+.metric strong{font:700 23px Orbitron,sans-serif;font-variant-numeric:tabular-nums;color:var(--white)}.metric em{color:var(--muted);font-size:10px;font-style:normal;margin-left:5px}
+.download strong{color:var(--green)}.upload strong{color:var(--red)}
+.history{border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:#080d0a}
+table{width:100%;min-width:400px;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:13px 15px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:10px;letter-spacing:1px;font-weight:600}td{color:#d4e5d9}tr:last-child td{border-bottom:0}
+.note{color:#62756a;font-size:10px;line-height:1.7;margin-top:20px}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:15px;margin-top:20px;color:#64776b;font-size:10px}
+@media(max-width:600px){main{padding:20px 14px}.grid{grid-template-columns:repeat(2,1fr)}.metric{padding:14px}.metric strong{font-size:19px}h1{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><div class="logo">⌁</div><div><h1>NET//PULSE</h1><p class="subtitle">NETWORK PERFORMANCE SYSTEM</p></div></div>
+  <div class="status"><span class="dot"></span><span id="connection">SYSTEM READY</span></div>
+</header>
+<div class="gauge-section">
+  <div class="gauge">
+    <svg viewBox="0 0 300 190" role="img" aria-label="Internet speed gauge">
+      <path d="M30 160 A120 120 0 0 1 270 160" fill="none" stroke="#1c3023" stroke-width="15" stroke-linecap="round"/>
+      <path id="arc" d="M30 160 A120 120 0 0 1 270 160" fill="none" stroke="#39ff78" stroke-width="15" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+      <text id="max" x="270" y="184" text-anchor="end" font-size="11" fill="#82938a">100</text><text x="30" y="184" font-size="11" fill="#82938a">0</text>
+    </svg>
+    <div class="reading"><b id="live">0.0</b><span>Mbps</span></div>
+  </div>
+  <div class="gauge-labels"><span>MINIMUM</span><span>MAXIMUM</span></div>
+  <div id="phase" aria-live="polite">READY TO INITIALIZE TEST</div>
+  <button class="go" id="go">▶ START TEST</button><div id="err"></div>
+</div>
+<div class="section-title">01 / NETWORK METRICS</div>
+<div class="grid">
+  <div class="metric"><small>LATENCY</small><strong id="lat">–</strong><em>ms</em></div>
+  <div class="metric"><small>JITTER</small><strong id="jit">–</strong><em>ms</em></div>
+  <div class="metric download"><small>DOWNLOAD</small><strong id="dl">–</strong><em>Mbps</em></div>
+  <div class="metric upload"><small>UPLOAD</small><strong id="ul">–</strong><em>Mbps</em></div>
+  <div class="metric"><small>PEAK BANDWIDTH</small><strong id="bw">–</strong><em>MB/s</em></div>
+  <div class="metric"><small>DATA CONSUMED</small><strong id="data">–</strong><em>MB</em></div>
+</div>
+<div class="section-title">02 / TEST HISTORY</div>
+<div class="history"><table><thead><tr><th>TIME</th><th>PING</th><th>DOWNLOAD</th><th>UPLOAD</th></tr></thead><tbody id="hist"><tr><td colspan="4" style="text-align:left;color:#64776b">No tests recorded yet.</td></tr></tbody></table></div>
+<p class="note">TEST SERVER: CLOUDFLARE PUBLIC SPEED ENDPOINTS. Results measure the connection between this device and the selected Cloudflare server. Peak bandwidth is measured in MB/s (Mbps ÷ 8).</p>
+<footer><span>NET//PULSE v2.0</span><span>POWERED BY CLOUDFLARE</span><span>NETWORK DIAGNOSTICS</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),BASE="https://speed.cloudflare.com",DURATION=8000,scales=[10,25,50,100,250,500,1000,2000];
+let bytesTotal=0,running=false;
+function setGauge(mbps,color){const max=scales.find(s=>mbps<=s*.9)||2000;$("max").textContent=max;$("arc").setAttribute("stroke",color);$("arc").setAttribute("stroke-dasharray",Math.min(100,mbps/max*100)+" 100");$("live").textContent=mbps.toFixed(1);$("live").style.color=color}
+async function measureLatency(){const t=[];for(let i=0;i<11;i++){const s=performance.now(),response=await fetch(`${BASE}/__down?bytes=0&r=${Math.random()}`,{cache:"no-store"});if(!response.ok)throw Error("Latency request failed");if(i>0)t.push(performance.now()-s)}const avg=t.reduce((a,b)=>a+b,0)/t.length,jitter=t.slice(1).reduce((a,v,i)=>a+Math.abs(v-t[i]),0)/(t.length-1);return{avg,jitter}}
+async function measureDownload(){const ctrl=new AbortController(),start=performance.now();let bytes=0,peak=0,last={t:start,b:0};const streams=Array.from({length:4},async()=>{while(!ctrl.signal.aborted){try{const res=await fetch(`${BASE}/__down?bytes=25000000&r=${Math.random()}`,{cache:"no-store",signal:ctrl.signal});if(!res.ok)throw Error("Download failed");const rd=res.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;bytes+=value.length}}catch(e){if(ctrl.signal.aborted)return;throw e}}});const timer=setInterval(()=>{const now=performance.now();if(now-last.t<250)return;const mbps=(bytes-last.b)*8/((now-last.t)/1000)/1e6;last={t:now,b:bytes};if(now-start>1500)peak=Math.max(peak,mbps);setGauge(mbps,"#39ff78")},250);await new Promise(r=>setTimeout(r,DURATION));ctrl.abort();clearInterval(timer);await Promise.allSettled(streams);const secs=(performance.now()-start)/1000;bytesTotal+=bytes;return{mbps:bytes*8/secs/1e6,peak:peak||bytes*8/secs/1e6}}
+function measureUpload(){return new Promise(resolve=>{const chunk=new Blob([new Uint8Array(4e6)]),start=performance.now(),loaded=[0,0,0];let sent=0,stop=false,last={t:start,b:0};const total=()=>loaded.reduce((a,b)=>a+b,0)+sent;function worker(i){if(stop)return;const x=new XMLHttpRequest();x.open("POST",`${BASE}/__up`);x.upload.onprogress=e=>loaded[i]=e.loaded;const next=()=>{sent+=loaded[i];loaded[i]=0;if(!stop)worker(i)};x.onload=next;x.onerror=next;x.onabort=next;x.send(chunk)}[0,1,2].forEach(worker);const timer=setInterval(()=>{const now=performance.now(),b=total();if(now-last.t>=250){setGauge((b-last.b)*8/((now-last.t)/1000)/1e6,"#ff334f");last={t:now,b}}if(now-start>=DURATION){stop=true;clearInterval(timer);bytesTotal+=b;resolve(b*8/((now-start)/1000)/1e6)}},100)})}
+async function run(){if(running)return;running=true;bytesTotal=0;$("go").disabled=true;$("go").textContent="TESTING...";$("connection").textContent="TEST IN PROGRESS";$("err").textContent="";["lat","jit","dl","ul","bw","data"].forEach(id=>$(id).textContent="–");setGauge(0,"#39ff78");try{$("phase").textContent="01 / MEASURING LATENCY...";const l=await measureLatency();$("lat").textContent=l.avg.toFixed(0);$("jit").textContent=l.jitter.toFixed(1);$("phase").textContent="02 / TESTING DOWNLOAD...";const d=await measureDownload();$("dl").textContent=d.mbps.toFixed(1);$("bw").textContent=(d.peak/8).toFixed(1);$("phase").textContent="03 / TESTING UPLOAD...";const u=await measureUpload();$("ul").textContent=u.toFixed(1);$("data").textContent=(bytesTotal/1e6).toFixed(0);setGauge(u,"#ff334f");$("phase").textContent="✓ TEST COMPLETED SUCCESSFULLY";$("connection").textContent="CONNECTION VERIFIED";addHistory(l.avg,d.mbps,u)}catch(e){console.error(e);$("phase").textContent="TEST FAILED";$("connection").textContent="CONNECTION ERROR";$("err").textContent="Unable to reach the test server. Check your internet connection and try again."} $("go").disabled=false;$("go").textContent="↻ TEST AGAIN";running=false}
+function addHistory(p,d,u){const tb=$("hist");if(!tb.querySelector("[data-r]"))tb.innerHTML="";const tr=document.createElement("tr");tr.dataset.r="1";[new Date().toLocaleTimeString(),p.toFixed(0)+" ms",d.toFixed(1)+" Mbps",u.toFixed(1)+" Mbps"].forEach(value=>{const td=document.createElement("td");td.textContent=value;tr.appendChild(td)});tb.prepend(tr)}
+$("go").addEventListener("click",run);
+</script>
+</body>
+</html>
